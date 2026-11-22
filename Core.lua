@@ -160,12 +160,6 @@ local charDefaults = {
 		sets = {},           -- [set][element key] = totem name, or false = left out
 		alt = {},            -- [element key] = right-click totem
 	},
-	naga = {                 -- Razer Naga side plate (mover "naga")
-		plate = "none",      -- "none", "12" (3 x 4), "6" (2 x 3) or "2" (mouse 4 and 5)
-		bar = true,          -- a bar laid out like the plate, with the plate's keys bound to it
-		rotationKey = true,  -- the Naga key of the suggested spell in the rotation hint, and its button glows
-		layers = true,       -- Shift, Ctrl and Alt switch the bar to pages 2, 3 and 4
-	},
 	points = {}, -- saved positions of movable frames, by key
 	class = {},
 }
@@ -765,8 +759,14 @@ SlashCmdList.CASTERKIT = function(msg)
 		if CK.Rotation and CK.Rotation.Diagnose then CK.Rotation:Diagnose() end
 	elseif msg == "aoe" then
 		CK:ToggleAoE()
-	elseif msg == "naga" then
-		if CK.Naga and CK.Naga.ToggleTest then CK.Naga:ToggleTest() end
+	elseif msg == "naga" or msg:match("^naga ") then
+		-- forwarder to the optional Nagas of Azeroth add-on (/coa naga: its test screen)
+		local rest = strtrim(msg:sub(5))
+		if SlashCmdList.NAGASOFAZEROTH then
+			SlashCmdList.NAGASOFAZEROTH(rest == "" and "test" or rest)
+		else
+			CK:Print(CK.L["Razer Naga support is its own add-on now: Nagas of Azeroth. Turn it on in the AddOns list."])
+		end
 	elseif msg == "board" and type(_G.ScrumOfAzeroth) == "table" and _G.ScrumOfAzeroth.ToggleBoard then
 		-- forwarder to the optional Scrum of Azeroth add-on
 		pcall(_G.ScrumOfAzeroth.ToggleBoard, _G.ScrumOfAzeroth)

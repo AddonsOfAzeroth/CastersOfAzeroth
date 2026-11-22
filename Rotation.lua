@@ -498,12 +498,13 @@ end
 ---------------------------------------------------------------------------
 -- Lifecycle
 ---------------------------------------------------------------------------
--- the Razer Naga key of the first suggestion (its Naga button glows), or nil
+-- the Razer Naga key of the first suggestion, from the optional Nagas of Azeroth
+-- add-on (it makes that Naga button glow), or nil
 local function nagaKey(list)
-	local N = CK.Naga
-	if not (N and N.Suggest) then return end
-	local ok, key = pcall(N.Suggest, N, list)
-	if ok then return key end
+	local N = _G.NagasOfAzeroth
+	if type(N) ~= "table" or type(N.Glow) ~= "function" then return end
+	local ok, key = pcall(N.Glow, N, list[1] and list[1].name or nil)
+	if ok and type(key) == "string" then return key end
 end
 
 function R:Tick()

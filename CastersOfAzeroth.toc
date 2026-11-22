@@ -32,7 +32,6 @@ Predict.lua
 Castbar.lua
 Pets.lua
 Totems.lua
-Naga.lua
 Coach.lua
 Tooltip.lua
 Map.lua

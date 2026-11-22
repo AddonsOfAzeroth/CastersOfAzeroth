@@ -25,9 +25,8 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
   Circle of Healing, Prayer of Mending, schild op de tank; Discipline ook Penance en Pain Suppression) en doen solo
   schade met Smite; schild, heal en Psychic Scream wanneer het nodig is;
   Night Elf: Starshards en Elune's Grace; herinnering voor Inner Fire, Fortitude, Shadow Protection en Divine Spirit.
-- **Razer Naga**: kies je zijplaat (12, 6 of 2 knoppen); een balk met dezelfde indeling krijgt de toetsen van de plaat,
-  Shift/Ctrl/Alt (Hypershift) geven extra pagina's, de rotatiehint toont de Naga-toets, en `/coa naga` is een testscherm.
-  Synapse instellen: zie `NAGA.md`.
+- **Razer Naga**: zit nu in de aparte add-on **Nagas of Azeroth** (zijplaat, Naga-balk, testscherm, Naga-kaart).
+  Is die geladen, dan toont de rotatiehint de Naga-toets van de voorgestelde spreuk en licht die knop op. `/coa naga` stuurt door naar `/naga test`.
 - **Micromenu en tassen** samen in één paneel, met vrije tasplaatsen.
 - **Lettertype**: standaard Roboto met een zachte schaduw (instelbaar).
 - **Instellingen**: `/coa` (of `/ck`) of de minimapknop. Rechtsklik op de minimapknop = kaders verslepen.
@@ -53,7 +52,6 @@ maar cast nooit zelf iets, verstuurt geen chatberichten en werkt niet met extern
 | `Classes/Druid.lua` | beta: Balance/Restoration, Mark of the Wild, Thorns |
 | `Classes/Shaman.lua` | beta: Elemental/Restoration, totems, shields |
 | `Classes/Paladin.lua` | beta: Holy (heal in groep, seals en Judgement solo), aura's, blessings |
-| `Naga.lua` | Razer Naga: balk per zijplaat, toetsen en pagina's, Naga-toets in de hint, testscherm |
 | `Map.lua` | wereldkaart: coördinaten, vervagen tijdens lopen, vlak kader, coördinaten op de minimap |
 | `Config.lua` | instellingenvenster, minimapknop |
 

@@ -295,7 +295,6 @@ function C:CreateWindow()
 	self:BuildBags(newPage("bags", L["Bags"]))
 	self:BuildUnits(newPage("units", L["Unit frames"]))
 	self:BuildRotation(newPage("rotation", L["Rotation"]))
-	self:BuildNaga(newPage("naga", "Razer Naga"))
 	self:BuildLeveling(newPage("leveling", L["Leveling"]))
 	self:BuildMap(newPage("map", L["Map"]))
 	self:BuildSkins(newPage("skins", L["Skins"]))
@@ -593,26 +592,6 @@ function C:BuildRotation(p)
 	p:Check(L["Keep a cast log for analysis"], L["Every cast with what the helper suggested, your mana and health, the target's health. Saved on logout or /reload (WTF > SavedVariables > CastersOfAzeroth.lua), for a look outside the game."], setting("rotation", "coach"))
 	p:Gap()
 	p:Note(L["Colors: gold = press now, purple = proc (e.g. Fingers of Frost), blue = defensive (falling, rooted, too close)."])
-end
-
-function C:BuildNaga(p)
-	p:Header("Razer Naga")
-	p:Note(L["Pick the side plate on your Naga. The bar, its key bindings and the pages follow at once (after combat when you are fighting)."])
-	p:Choice(L["Side plate"], {
-		{ "none", L["None"] },
-		{ "12", L["12 buttons (3 x 4)"] },
-		{ "6", L["6 buttons (2 x 3)"] },
-		{ "2", L["2 buttons (mouse 4 and 5)"] },
-	}, setting("naga", "plate"))
-	p:Check(L["Naga bar"], L["A bar laid out like the plate: drag spells on it. The plate's keys press its buttons; a Blizzard binding of the same key waits while the Naga bar is on."], setting("naga", "bar"))
-	p:Check("   " .. L["Shift, Ctrl and Alt: extra pages"], L["Set Synapse's Hypershift to send Shift, Ctrl or Alt with the same key: each gives the bar another page of spells."], setting("naga", "layers"))
-	p:Check(L["Naga key in the rotation hint"], L["When the suggested spell is on the Naga bar, its key shows big under the hint (e.g. 7 or Shift 7) and that button glows."], setting("naga", "rotationKey"))
-	p:Note(L["The Naga bar uses action slots 37-48 (Blizzard's Right Bar 2) and, for Shift, Ctrl and Alt, the slots of Blizzard's bars 5, 6 and 7. Unlock the frames (General) to drag it."])
-	p:Button(L["Naga test screen"], function()
-		C.frame:Hide()
-		if CK.Naga and CK.Naga.OpenTest then CK.Naga:OpenTest() end
-	end, 200)
-	p:Note(L["Or type /coa naga. Press each Naga button: the grid shows which key arrives and what it does now."])
 end
 
 function C:BuildLeveling(p)
