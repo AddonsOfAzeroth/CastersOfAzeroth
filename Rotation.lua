@@ -289,6 +289,8 @@ local function actionName(slot)
 	end
 end
 
+R.ActionName = actionName
+
 local function buttonName(btn)
 	if btn._state_type then -- LibActionButton
 		if btn._state_type == "action" then return actionName(btn._state_action) end
@@ -445,6 +447,11 @@ function R:CreateHint()
 	f.aoe:SetPoint("BOTTOM", f.main, "TOP", 0, 2)
 	f.aoe:SetText("AoE")
 	f.aoe:SetTextColor(unpack(S.colors.hint))
+	-- the Razer Naga key of the suggested spell, big under the icon ("7", "Shift 7")
+	f.key = S:Font(f, 20)
+	S:ApplyFont(f.key, 20, "OUTLINE")
+	f.key:SetPoint("TOP", f.main, "BOTTOM", 0, -2)
+	f.key:SetTextColor(unpack(S.colors.hint))
 
 	self.hint = f
 	-- moved like every other frame (the old spot of its own drag carries over)
@@ -470,12 +477,13 @@ local function setIcon(icon, entry)
 	icon:Show()
 end
 
-function R:UpdateHint(list)
+function R:UpdateHint(list, nagaKey)
 	local f = self.hint
 	local cfg = CK.char.rotation
 	local show = cfg.enabled and cfg.hint and (list[1] ~= nil or not CK.char.bars.locked)
 	f:SetShown(show)
 	if not show then return end
+	f.key:SetText(list[1] and nagaKey or "")
 	if list[1] then
 		setIcon(f.main, list[1])
 	else -- unlocked, nothing to suggest: a plain placeholder to drag
@@ -490,10 +498,19 @@ end
 ---------------------------------------------------------------------------
 -- Lifecycle
 ---------------------------------------------------------------------------
+-- the Razer Naga key of the first suggestion (its Naga button glows), or nil
+local function nagaKey(list)
+	local N = CK.Naga
+	if not (N and N.Suggest) then return end
+	local ok, key = pcall(N.Suggest, N, list)
+	if ok then return key end
+end
+
 function R:Tick()
 	local cfg = CK.char.rotation
 	if not cfg.enabled then
 		if next(glowing) then self:ClearAll() end
+		nagaKey({})
 		self.hint:Hide()
 		return
 	end
@@ -506,7 +523,7 @@ function R:Tick()
 	end
 	self.current = list
 	self:UpdateGlows(list)
-	self:UpdateHint(list)
+	self:UpdateHint(list, nagaKey(list))
 end
 
 -- /ck rot: print what the helper sees right now (for troubleshooting)
