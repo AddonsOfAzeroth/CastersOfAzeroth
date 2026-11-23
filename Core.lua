@@ -574,7 +574,10 @@ function CK:GetSpec()
 	local def = self:GetClass()
 	if not def then return end
 	local key = self.char.rotation.spec
-	if not key or not def.specs[key] then key = def.defaultSpec end
+	if not key or not def.specs[key] then
+		key = def.DetectSpec and def.DetectSpec() or def.defaultSpec
+		if not def.specs[key] then key = def.defaultSpec end
+	end
 	return def.specs[key], key
 end
 

@@ -1,5 +1,7 @@
--- Casters of Azeroth by DinX: shaman module, Elemental and Restoration (beta:
+-- Casters of Azeroth by DinX: shaman module, Enhancement, Elemental and Restoration (beta:
 -- built from the leveling guides, not yet played with). Visual only.
+-- Enhancement is the leveling default (Warcraft Tavern's Forever guide: melee levels fastest,
+-- Elemental runs out of mana sooner); with more points in another tree that spec is used.
 local _, ns = ...
 local CK = ns.CK
 local L = CK.L
@@ -9,6 +11,12 @@ if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
 local DOT_TIME = { ["Flame Shock"] = 12 }
 local SHIELDS = { "Water Shield", "Lightning Shield" }
+-- weapon imbues, best first per spec (only known ones count)
+local IMBUES = {
+	ENHANCEMENT = { "Windfury Weapon", "Flametongue Weapon", "Rockbiter Weapon" },
+	ELEMENTAL = { "Flametongue Weapon", "Rockbiter Weapon" },
+	RESTORATION = { "Earthliving Weapon", "Flametongue Weapon", "Rockbiter Weapon" },
+}
 -- one totem per element, best first (only known ones count); slots: 1 fire, 2 earth, 3 water, 4 air
 local TOTEMS = {
 	{ slot = 1, list = { "Totem of Wrath", "Searing Totem" } },
@@ -119,6 +127,47 @@ local function elemental(ctx, list, add)
 end
 
 ---------------------------------------------------------------------------
+-- Enhancement (leveling melee): Lightning Bolt to pull, then in melee Stormstrike (or Primal
+-- Strike), Flame Shock kept up, Lava Lash, Earth Shock as the filler; 5 Maelstrom stacks = an
+-- instant Lightning Bolt (Chain Lightning on a pack). Searing Totem from the totem bar's set.
+---------------------------------------------------------------------------
+local function maelstrom()
+	local a = CK:FindAura("player", "Maelstrom Weapon", "HELPFUL")
+	local n = a and Safe(a.applications, 0) or 0
+	return type(n) == "number" and n or 0
+end
+
+local function enhancement(ctx, list, add)
+	local function push(n, k) add(list, n, k) end
+	if not ctx.hostile then return end
+	interrupt(ctx, push)
+	selfHeal(ctx, push)
+	-- pull from range; once the fight runs you are in melee
+	if not ctx.inCombat and not ctx.moving and not ctx.casting and ctx:Ready("Lightning Bolt") then push("Lightning Bolt") end
+	if maelstrom() >= 5 then
+		if ctx.aoe and ctx:Ready("Chain Lightning") then push("Chain Lightning")
+		elseif ctx:Ready("Lightning Bolt") then push("Lightning Bolt") end
+	end
+	if ctx.inCombat and (ctx.targetIsBoss or ctx.attackers >= 2) then
+		if ctx:Ready("Feral Spirit") then push("Feral Spirit", "hint") end
+	end
+	if ctx.inCombat and ctx.manaPct < 0.3 and ctx:Ready("Shamanistic Rage") then push("Shamanistic Rage", "hint") end
+	if ctx.aoe then
+		if ctx:Ready("Fire Nova") and totemUp(1) then push("Fire Nova") end
+		if ctx:Ready("Magma Totem") and not totemUp(1) then push("Magma Totem") end
+	end
+	if ctx:Ready("Stormstrike") then push("Stormstrike")
+	elseif ctx:Ready("Primal Strike") then push("Primal Strike") end
+	local worth = not (ctx.targetHealthPct and ctx.targetHealthPct < 0.3 and not ctx.targetIsBoss)
+	if worth and ctx.manaPct > 0.2 and ctx:Ready("Flame Shock") and dotLeft(ctx, "Flame Shock") < 1.5 then push("Flame Shock") end
+	if ctx:Ready("Lava Lash") then push("Lava Lash") end
+	totems(ctx, push)
+	-- Earth Shock as the filler while the mana lasts; always to finish or stop a runner
+	if ctx:Ready("Earth Shock") and (ctx.manaPct > 0.35 or (ctx.targetHealthPct or 1) < 0.25) then push("Earth Shock") end
+	manaTools(ctx, push)
+end
+
+---------------------------------------------------------------------------
 -- Restoration: heal in a group (you pick who), Elemental solo
 ---------------------------------------------------------------------------
 local PARTY = { "player", "party1", "party2", "party3", "party4" }
@@ -178,17 +227,32 @@ end
 ---------------------------------------------------------------------------
 local Shaman = {
 	beta = true,
-	defaultSpec = "ELEMENTAL",
+	defaultSpec = "ENHANCEMENT",
 	specs = {
+		ENHANCEMENT = { name = "Enhancement", icon = 136051, rotation = enhancement },
 		ELEMENTAL = { name = "Elemental", icon = 136048, rotation = elemental },
 		RESTORATION = { name = "Restoration", icon = 136052, rotation = restoration, healer = true },
 	},
-	specOrder = { "ELEMENTAL", "RESTORATION" },
+	specOrder = { "ENHANCEMENT", "ELEMENTAL", "RESTORATION" },
 	partyBuffs = {},
 	buffOptions = {
 		{ "shield", "Lightning Shield or Water Shield" },
+		{ "imbue", "Weapon imbue (Flametongue, Windfury, ...)" },
 	},
 }
+
+-- no spec picked: the tree with the most talent points (1 Elemental, 2 Enhancement, 3 Restoration),
+-- Enhancement while there are none (leveling)
+local TREES = { "ELEMENTAL", "ENHANCEMENT", "RESTORATION" }
+function Shaman.DetectSpec()
+	local best, most = nil, 0
+	for i, key in ipairs(TREES) do
+		local ok, n = pcall(CK.TalentPoints, CK, i)
+		n = ok and type(n) == "number" and n or 0
+		if n > most then best, most = key, n end
+	end
+	return best or "ENHANCEMENT"
+end
 
 function Shaman.Always(ctx, list, add)
 	if ctx.control == "FEAR" and ctx:Ready("Tremor Totem") then add(list, "Tremor Totem", "defensive", true) end
@@ -227,4 +291,26 @@ CK:AddReminderProvider(function(add)
 	add({ key = "shield", icon = CK:SpellTexture(want), count = missing and "!" or "",
 		always = cfg.buffMode == "always" or missing, warn = not InCombatLockdown() and missing,
 		spell = want, tooltip = found or L["No shield active."] })
+end)
+
+-- weapon imbue on the main hand (official GetWeaponEnchantInfo; nothing is cast for you)
+CK:AddReminderProvider(function(add)
+	local cfg = CK.char.leveling
+	if cfg.buffsOff.imbue or not GetWeaponEnchantInfo then return end
+	if GetInventoryItemID and not GetInventoryItemID("player", 16) then return end -- no weapon
+	local _, key = CK:GetSpec()
+	local want
+	for _, n in ipairs(IMBUES[key] or IMBUES.ENHANCEMENT) do
+		if CK:Known(n) then want = n break end
+	end
+	if not want then return end
+	local ok, has, left = pcall(GetWeaponEnchantInfo)
+	if not ok then return end
+	has, left = Safe(has, nil), Safe(left, nil)
+	if has == nil then return end -- hidden: say nothing
+	local missing = not has
+	local soon = has and type(left) == "number" and left < 60000
+	add({ key = "imbue", icon = CK:SpellTexture(want), count = (missing and "!") or (soon and "<1m") or "",
+		always = cfg.buffMode == "always" or missing or soon, warn = not InCombatLockdown() and (missing or soon),
+		spell = want, tooltip = missing and L["No weapon imbue."] or want })
 end)
