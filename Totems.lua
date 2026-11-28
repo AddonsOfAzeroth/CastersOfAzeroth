@@ -3,7 +3,9 @@
 -- long the totem still stands, a "drop all" button that puts down the next
 -- totem of your set with every click, a warning when you walked out of a
 -- totem's reach, a glow on the element the rotation helper suggests, and
--- Totemic Recall. Your own clicks only: one click is one cast.
+-- Totemic Recall. With Call of the Elements the "drop all" button casts it and
+-- its slots follow your set; a Ghost Wolf button at the end. Your own clicks
+-- only: one click is one cast or one slot change.
 local _, ns = ...
 local CK = ns.CK
 local L = CK.L
@@ -29,6 +31,10 @@ local ELEMENTS = {
 }
 T.ELEMENTS = ELEMENTS
 local RECALLS = { "Totemic Recall", "Totemic Call" }
+local CALL = "Call of the Elements" -- one cast puts down the totems in its four slots
+local GHOST = "Ghost Wolf"
+T.CALL, T.GHOST = CALL, GHOST
+local function secret(v) return issecretvalue and issecretvalue(v) or false end
 
 -- how long a totem stands when the client hides it (seconds; most last 2 minutes)
 local DURATION = {
@@ -178,7 +184,9 @@ function T:Suggested()
 	local R = CK.Rotation
 	local list = R and R.current
 	for i = 1, math.min(2, list and #list or 0) do
-		local e = list[i] and elementOf[list[i].name]
+		local n = list[i] and list[i].name
+		if n == CALL then return "all" end
+		local e = n and elementOf[n]
 		if e then return e end
 	end
 end
@@ -232,6 +240,104 @@ function T:DropAllMacro()
 	local set = self:Set()
 	if #set == 0 then return end
 	return "/castsequence reset=15 " .. table.concat(set, ", ")
+end
+
+---------------------------------------------------------------------------
+-- Call of the Elements: the "drop all" button casts it when you know it, and
+-- its four slots follow your set (shift-click puts in one element per click)
+---------------------------------------------------------------------------
+T.callSlots = {} -- [slot] = totem in Call of the Elements, false = empty (read out of combat, kept for combat)
+
+local function callBase()
+	if not (C_ActionBar and C_ActionBar.GetMultiCastBarIndex) then return end
+	local ok, i = pcall(C_ActionBar.GetMultiCastBarIndex)
+	i = ok and Safe(i, nil)
+	if type(i) == "number" and i > 0 then return (i - 1) * (NUM_ACTIONBAR_BUTTONS or 12) end
+end
+
+function T:HasCall()
+	return CK:Known(CALL) and callBase() ~= nil
+end
+
+function T:ReadCall()
+	local base = callBase()
+	if not base or not GetActionInfo then return end
+	for _, e in ipairs(ELEMENTS) do
+		local ok, kind, id = pcall(GetActionInfo, base + e.slot)
+		if ok and not secret(kind) and not secret(id) then
+			local name = kind == "spell" and type(id) == "number" and CK.GetSpellName and CK.GetSpellName(id) or nil
+			self.callSlots[e.slot] = name or false
+		end
+	end
+	return base
+end
+
+-- the first element where Call of the Elements differs from your set: element, the totem it should hold (nil = empty)
+function T:CallDiff()
+	local key = self.setKey or "solo"
+	for _, e in ipairs(ELEMENTS) do
+		local want = self:Pick(e, key) or false
+		local have = self.callSlots[e.slot] or false
+		if want ~= have then return e, want or nil end
+	end
+end
+
+-- out of combat: shift-click on the button puts the next differing element in
+function T:SyncCall()
+	local all = self.bar and self.bar.all
+	if not (all and all.call) or InCombatLockdown() then return end
+	local base = self:ReadCall()
+	local e, want = self:CallDiff()
+	all.diff = e and { e = e, want = want } or nil
+	if e and base then
+		all:SetAttribute("shift-type1", "multispell")
+		all:SetAttribute("shift-action1", base + e.slot)
+		all:SetAttribute("shift-spell1", want and CK:SpellID(want) or 0)
+	else
+		all:SetAttribute("shift-type1", "macro")
+		all:SetAttribute("shift-macrotext1", "/stopmacro")
+	end
+end
+
+-- the rotation helper: one Call of the Elements instead of these totems?
+function T:CallCovers(names)
+	local all = self.bar and self.bar.all
+	if not (all and all.call and all:IsShown()) or #names < 2 then return false end
+	local inCall = {}
+	for _, n in pairs(self.callSlots) do if n then inCall[n] = true end end
+	for _, n in ipairs(names) do if not inCall[n] then return false end end
+	return true
+end
+
+-- Ghost Wolf is a shaman's only form
+function T:InWolf()
+	if not GetShapeshiftForm then return false end
+	local ok, i = pcall(GetShapeshiftForm)
+	i = ok and Safe(i, nil)
+	return type(i) == "number" and i > 0
+end
+
+function T:AllTooltip(owner)
+	GameTooltip:SetOwner(owner, "ANCHOR_TOP")
+	if owner.call then
+		GameTooltip:AddLine(CALL, 1, 1, 1)
+		GameTooltip:AddLine(L["One click puts down all totems of Call of the Elements."], 0.8, 0.8, 0.8, true)
+		for _, e in ipairs(ELEMENTS) do
+			GameTooltip:AddDoubleLine(L[LABEL[e.key]], self.callSlots[e.slot] or L["empty"], e.color[1], e.color[2], e.color[3], 1, 1, 1)
+		end
+		local d = owner.diff
+		if d then
+			GameTooltip:AddLine(L["Not your set (%s) yet: %s should be %s."]:format(L[LABEL[self.setKey or "solo"]],
+				L[LABEL[d.e.key]], d.want or L["empty"]), 1, 0.8, 0.2, true)
+			GameTooltip:AddLine(L["Shift-click: put your set in, one element per click (out of combat)."], 0.4, 0.8, 1, true)
+		else
+			GameTooltip:AddLine(L["Holds your set."], 0.4, 0.8, 1)
+		end
+	else
+		GameTooltip:AddLine(L["Drop all"], 1, 1, 1)
+		GameTooltip:AddLine(L["Each click puts down the next totem of your set: earth, fire, water, air. Starts over after 15 seconds without a click."], 0.8, 0.8, 0.8, true)
+	end
+	GameTooltip:Show()
 end
 
 ---------------------------------------------------------------------------
@@ -312,12 +418,8 @@ function T:Build()
 	all:SetPoint("LEFT", 4 * (SIZE + GAP), 0)
 	all:SetAttribute("type", "macro")
 	all.icon:SetTexture(136232) -- Spell_Nature_StoneClawTotem
-	all:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine(L["Drop all"], 1, 1, 1)
-		GameTooltip:AddLine(L["Each click puts down the next totem of your set: earth, fire, water, air. Starts over after 15 seconds without a click."], 0.8, 0.8, 0.8, true)
-		GameTooltip:Show()
-	end)
+	all.key = "all"
+	all:SetScript("OnEnter", function(self) T:AllTooltip(self) end)
 	all:SetScript("OnLeave", GameTooltip_Hide)
 	bar.all = all
 	-- Totemic Recall
@@ -327,6 +429,13 @@ function T:Build()
 	recall:SetScript("OnEnter", spellTooltip)
 	recall:SetScript("OnLeave", GameTooltip_Hide)
 	bar.recall = recall
+	-- Ghost Wolf
+	local wolf = newButton(bar, "CasterKitGhostWolf")
+	wolf:SetAttribute("type", "spell")
+	wolf.key = "wolf"
+	wolf:SetScript("OnEnter", spellTooltip)
+	wolf:SetScript("OnLeave", GameTooltip_Hide)
+	bar.wolf = wolf
 
 	-- the flyout: the totems you know of one element, above its button
 	local fly = CreateFrame("Frame", "CasterKitTotemFlyout", bar, "BackdropTemplate")
@@ -470,10 +579,23 @@ function T:Layout()
 			n = n + 1
 		end
 	end
-	local macro = c.dropAll and self:DropAllMacro()
-	bar.all:SetShown(macro and n > 1 or false)
+	local call = c.dropAll and c.callElements ~= false and self:HasCall()
+	local macro = c.dropAll and not call and self:DropAllMacro()
+	bar.all.call = call or nil
+	bar.all:SetShown((call or (macro and n > 1)) and true or false)
 	if bar.all:IsShown() then
-		bar.all:SetAttribute("macrotext", macro)
+		if call then
+			bar.all:SetAttribute("type", "spell")
+			bar.all:SetAttribute("spell", CALL)
+			bar.all.icon:SetTexture(CK:SpellTexture(CALL))
+		else
+			bar.all:SetAttribute("type", "macro")
+			bar.all:SetAttribute("spell", nil)
+			bar.all:SetAttribute("macrotext", macro)
+			bar.all:SetAttribute("shift-type1", nil)
+			bar.all.diff = nil
+			bar.all.icon:SetTexture(136232) -- Spell_Nature_StoneClawTotem
+		end
 		bar.all:ClearAllPoints()
 		bar.all:SetPoint("LEFT", n * (SIZE + GAP) + 6, 0)
 		n = n + 1
@@ -490,7 +612,17 @@ function T:Layout()
 		bar.recall:SetPoint("LEFT", n * (SIZE + GAP) + 6, 0)
 		n = n + 1
 	end
-	bar:SetWidth(math.max(SIZE, n * (SIZE + GAP) + 6))
+	local wolf = c.ghostWolf ~= false and CK:Known(GHOST)
+	bar.wolf:SetShown(wolf and true or false)
+	if wolf then
+		bar.wolf:SetAttribute("spell", GHOST)
+		bar.wolf.icon:SetTexture(CK:SpellTexture(GHOST))
+		bar.wolf:ClearAllPoints()
+		bar.wolf:SetPoint("LEFT", n * (SIZE + GAP) + 12, 0)
+		n = n + 1
+	end
+	if call then self:SyncCall() end
+	bar:SetWidth(math.max(SIZE, n * (SIZE + GAP) + 12))
 	bar.count = n
 end
 
@@ -538,6 +670,21 @@ function T:Update(now)
 				elseif not glow and b.glowing then LBG.HideOverlayGlow(b) b.glowing = nil end
 			end
 		end
+	end
+	-- Call of the Elements: yellow border while it does not hold your set
+	local all = bar.all
+	if all.call and all:IsShown() then
+		if not InCombatLockdown() then self:SyncCall() end
+		if all.diff then all:SetBackdropBorderColor(unpack(S.colors.hint)) else all:SetBackdropBorderColor(0, 0, 0, 1) end
+	end
+	if LBG and all:IsShown() then
+		local glow = glowFor == "all"
+		if glow and not all.glowing then LBG.ShowOverlayGlow(all) all.glowing = true
+		elseif not glow and all.glowing then LBG.HideOverlayGlow(all) all.glowing = nil end
+	end
+	-- Ghost Wolf: yellow border while you are a wolf
+	if bar.wolf:IsShown() then
+		if self:InWolf() then bar.wolf:SetBackdropBorderColor(unpack(S.colors.hint)) else bar.wolf:SetBackdropBorderColor(0, 0, 0, 1) end
 	end
 	self:CheckFlyout(now)
 end
@@ -590,6 +737,7 @@ function T:OnEnable()
 	end)
 	CK:On("SPELLS_CHANGED", function() CK:OutOfCombat("totems-apply", function() self:Apply() end) end)
 	CK:On("PLAYER_TOTEM_UPDATE", function() self:Update() end)
+	CK:On("UPDATE_SHAPESHIFT_FORM", function() self:Update() end)
 	-- a new target or group out of combat: the buttons follow the set
 	local function follow()
 		if self.bar and not InCombatLockdown() and self:SetKey() ~= self.setKey then
@@ -604,6 +752,8 @@ function T:OnEnable()
 		local name = id and CK.GetSpellName and CK.GetSpellName(id)
 		if not name then return end
 		if name == "Totemic Recall" or name == "Totemic Call" then self:Recalled()
+		elseif name == CALL then
+			for _, n in pairs(self.callSlots) do if n then self:Placed(n) end end
 		else self:Placed(name) end
 		self:Update()
 	end)

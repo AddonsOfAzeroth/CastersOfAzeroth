@@ -80,9 +80,16 @@ local function totems(ctx, push)
 	-- the totem bar's sets: which totems in this situation (solo, elite, boss, group, AoE)
 	local T = CK.Totems
 	if T and T.ForRotation then
+		local missing = {}
 		for _, t in ipairs(T:ForRotation(ctx)) do
-			if not totemUp(t.slot) and ctx:Ready(t.name) then push(t.name, "hint") end
+			if not totemUp(t.slot) and ctx:Ready(t.name) then missing[#missing + 1] = t.name end
 		end
+		-- two or more missing and all in Call of the Elements: one cast instead
+		if T.CallCovers and T:CallCovers(missing) and ctx:Ready(T.CALL) then
+			push(T.CALL, "hint")
+			return
+		end
+		for _, n in ipairs(missing) do push(n, "hint") end
 		return
 	end
 	local long = IsInGroup() or ctx.targetIsBoss
