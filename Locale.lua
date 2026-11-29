@@ -655,6 +655,7 @@ add({
 	["Drop all"] = "Alles neerzetten",
 	["Each click puts down the next totem of your set: earth, fire, water, air. Starts over after 15 seconds without a click."] = "Elke klik zet de volgende totem van je set neer: aarde, vuur, water, lucht. Begint opnieuw na 15 seconden zonder klik.",
 	["Totemic Recall button"] = "Knop voor Totemic Recall",
+	["Totemic Call button"] = "Knop voor Totemic Call",
 	["Use Call of the Elements"] = "Call of the Elements gebruiken",
 	["When you know it, drop all casts Call of the Elements: one click, all totems. Its slots follow your set; while they differ the button has a yellow border and shift-click puts your set in, one element per click."] = "Ken je het, dan zet 'alles neerzetten' Call of the Elements: één klik, alle totems. De vakjes volgen je set; zolang ze verschillen heeft de knop een gele rand en zet shift-klik je set erin, één element per klik.",
 	["One click puts down all totems of Call of the Elements."] = "Eén klik zet alle totems van Call of the Elements neer.",

@@ -30,7 +30,8 @@ local ELEMENTS = {
 		"Grounding Totem", "Nature Resistance Totem", "Windwall Totem", "Tranquil Air Totem", "Sentry Totem" } },
 }
 T.ELEMENTS = ELEMENTS
-local RECALLS = { "Totemic Recall", "Totemic Call" }
+local RECALL = "Totemic Recall"
+local TOTEMIC_CALL = "Totemic Call" -- a different spell from Totemic Recall in this client: its own button
 local CALL = "Call of the Elements" -- one cast puts down the totems in its four slots
 local GHOST = "Ghost Wolf"
 T.CALL, T.GHOST = CALL, GHOST
@@ -429,6 +430,12 @@ function T:Build()
 	recall:SetScript("OnEnter", spellTooltip)
 	recall:SetScript("OnLeave", GameTooltip_Hide)
 	bar.recall = recall
+	-- Totemic Call
+	local tcall = newButton(bar, "CasterKitTotemicCall")
+	tcall:SetAttribute("type", "spell")
+	tcall:SetScript("OnEnter", spellTooltip)
+	tcall:SetScript("OnLeave", GameTooltip_Hide)
+	bar.tcall = tcall
 	-- Ghost Wolf
 	local wolf = newButton(bar, "CasterKitGhostWolf")
 	wolf:SetAttribute("type", "spell")
@@ -600,16 +607,23 @@ function T:Layout()
 		bar.all:SetPoint("LEFT", n * (SIZE + GAP) + 6, 0)
 		n = n + 1
 	end
-	local recall
-	if c.recall then
-		for _, r in ipairs(RECALLS) do if CK:Known(r) then recall = r break end end
-	end
-	bar.recall:SetShown(recall ~= nil)
+	local recall = c.recall and CK:Known(RECALL)
+	bar.recall:SetShown(recall and true or false)
 	if recall then
-		bar.recall:SetAttribute("spell", recall)
-		bar.recall.icon:SetTexture(CK:SpellTexture(recall))
+		bar.recall:SetAttribute("spell", RECALL)
+		bar.recall.icon:SetTexture(CK:SpellTexture(RECALL))
 		bar.recall:ClearAllPoints()
 		bar.recall:SetPoint("LEFT", n * (SIZE + GAP) + 6, 0)
+		n = n + 1
+	end
+	-- Totemic Call: a spell of its own in this client, next to Totemic Recall
+	local tcall = c.totemicCall ~= false and CK:Known(TOTEMIC_CALL)
+	bar.tcall:SetShown(tcall and true or false)
+	if tcall then
+		bar.tcall:SetAttribute("spell", TOTEMIC_CALL)
+		bar.tcall.icon:SetTexture(CK:SpellTexture(TOTEMIC_CALL))
+		bar.tcall:ClearAllPoints()
+		bar.tcall:SetPoint("LEFT", n * (SIZE + GAP) + 6, 0)
 		n = n + 1
 	end
 	local wolf = c.ghostWolf ~= false and CK:Known(GHOST)
@@ -751,7 +765,7 @@ function T:OnEnable()
 		local id = Safe(spellID, nil)
 		local name = id and CK.GetSpellName and CK.GetSpellName(id)
 		if not name then return end
-		if name == "Totemic Recall" or name == "Totemic Call" then self:Recalled()
+		if name == RECALL then self:Recalled()
 		elseif name == CALL then
 			for _, n in pairs(self.callSlots) do if n then self:Placed(n) end end
 		else self:Placed(name) end

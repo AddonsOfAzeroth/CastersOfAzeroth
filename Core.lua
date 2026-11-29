@@ -153,6 +153,7 @@ local charDefaults = {
 		dropAll = true,      -- one button that drops the next totem of your set per click
 		callElements = true, -- with Call of the Elements: drop all casts it, its slots follow your set
 		recall = true,       -- Totemic Recall button
+		totemicCall = true,  -- Totemic Call button (its own spell in Forever)
 		ghostWolf = true,    -- Ghost Wolf button at the end of the bar
 		range = true,        -- red when you walked out of a totem's reach
 		glow = true,         -- the element the rotation helper suggests glows
