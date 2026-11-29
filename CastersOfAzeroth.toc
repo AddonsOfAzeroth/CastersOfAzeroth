@@ -42,5 +42,6 @@ Classes\Warlock.lua
 Classes\Druid.lua
 Classes\Shaman.lua
 Classes\Paladin.lua
+Spellbook.lua
 Config.lua
 HubEntry.lua

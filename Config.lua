@@ -391,6 +391,16 @@ function C:BuildGeneral(p)
 		p:Note(L["There is no rotation for your class yet. Bars and leveling helpers still work."])
 	end
 	p:Gap()
+	p:Header(L["Spellbook"])
+	p:Note(L["Your own spellbook: drag it anywhere, make it bigger for more spells, search, drag spells to a bar, click to cast. /coa book, or its own key binding."])
+	p:Button(L["Open the spellbook"], function() CK.Spellbook:Toggle(true) end)
+	local function book(key)
+		return function() return CK.char.spellbook and CK.char.spellbook[key] or false end,
+			function(v) CK.char.spellbook = CK.char.spellbook or {} CK.char.spellbook[key] = v changed("spellbook") end
+	end
+	p:Check(L["Your spellbook key (P) opens this one"], L["Blizzard's spellbook stays reachable through its own button in the micro menu."], book("replaceKey"))
+	p:Check(L["Hide spells you learn later"], nil, book("hideFuture"))
+	p:Gap()
 	p:Header(L["Start over"])
 	p:Button(L["Reset positions"], function()
 		CK:OutOfCombat("reset", function()

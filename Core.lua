@@ -763,6 +763,8 @@ SlashCmdList.CASTERKIT = function(msg)
 		CK:Print("debug", CK.debug and CK.L["on"] or CK.L["off"])
 	elseif msg == "rot" then
 		if CK.Rotation and CK.Rotation.Diagnose then CK.Rotation:Diagnose() end
+	elseif msg == "book" or msg == "spellbook" or msg == "spells" then
+		CK.Spellbook:Toggle()
 	elseif msg == "aoe" then
 		CK:ToggleAoE()
 	elseif msg == "naga" or msg:match("^naga ") then

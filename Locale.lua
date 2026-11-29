@@ -383,6 +383,22 @@ add({
 	["Marked as junk: the Sell junk button sells it."] = "Gemarkeerd als rommel: de knop Rommel verkopen verkoopt het.",
 	["Alt-click: no longer junk"] = "Alt-klik: geen rommel meer",
 	["Alt-click: mark as junk"] = "Alt-klik: markeren als rommel",
+	["Spellbook"] = "Spreukenboek",
+	["Search. Drag a spell to a bar; click to cast."] = "Zoeken. Sleep een spreuk naar een balk; klik om te casten.",
+	["All"] = "Alle",
+	["Learn at level %d"] = "Te leren op level %d",
+	["Not learned yet"] = "Nog niet geleerd",
+	["Passive"] = "Passief",
+	["%d spells, mouse wheel to scroll (%d/%d)"] = "%d spreuken, muiswiel om te scrollen (%d/%d)",
+	["%d spells"] = "%d spreuken",
+	["Click: cast. Drag: put it on a bar."] = "Klik: casten. Slepen: op een balk zetten.",
+	["The spellbook opens and closes out of combat."] = "Het spreukenboek opent en sluit buiten een gevecht.",
+	["Casters spellbook"] = "Spreukenboek van Casters",
+	["Your own spellbook: drag it anywhere, make it bigger for more spells, search, drag spells to a bar, click to cast. /coa book, or its own key binding."] = "Je eigen spreukenboek: sleep het waar je wilt, maak het groter voor meer spreuken, zoek, sleep spreuken naar een balk, klik om te casten. /coa book, of een eigen sneltoets.",
+	["Open the spellbook"] = "Het spreukenboek openen",
+	["Your spellbook key (P) opens this one"] = "Je spreukenboektoets (P) opent dit spreukenboek",
+	["Blizzard's spellbook stays reachable through its own button in the micro menu."] = "Blizzards spreukenboek blijft bereikbaar via zijn eigen knop in het micromenu.",
+	["Hide spells you learn later"] = "Spreuken die je later leert verbergen",
 	["Ctrl+Alt-click: lock"] = "Ctrl+Alt-klik: vastzetten",
 	["Ctrl+Alt-click: unlock"] = "Ctrl+Alt-klik: losmaken",
 	["Locked: it cannot be sold, traded, mailed or destroyed."] = "Vastgezet: het kan niet verkocht, verhandeld, gemaild of vernietigd worden.",
@@ -639,6 +655,7 @@ add({
 BINDING_HEADER_CASTERKIT = "Casters of Azeroth"
 BINDING_NAME_CASTERKIT_AOE = "Toggle AoE mode"
 BINDING_NAME_CASTERKIT_CONFIG = "Open settings"
+BINDING_NAME_CASTERKIT_SPELLBOOK = "Open the spellbook"
 
 add({
 	["Minions"] = "Minions",

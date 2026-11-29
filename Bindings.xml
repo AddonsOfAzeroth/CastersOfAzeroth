@@ -5,4 +5,7 @@
 	<Binding name="CASTERKIT_CONFIG" category="ADDONS">
 		CasterKit:ToggleConfig()
 	</Binding>
+	<Binding name="CASTERKIT_SPELLBOOK" category="ADDONS">
+		CasterKit.Spellbook:Toggle()
+	</Binding>
 </Bindings>
