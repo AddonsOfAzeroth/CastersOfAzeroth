@@ -123,6 +123,20 @@ local function junkList()
 	return c.junkList
 end
 
+-- locked items (Ctrl+Alt-click): never sold, traded, mailed or destroyed, by item ID
+local function safeList()
+	if not CK.char then return {} end
+	if type(CK.char.bags) ~= "table" then CK.char.bags = {} end
+	local c = CK.char.bags
+	if type(c.safeList) ~= "table" then c.safeList = {} end
+	return c.safeList
+end
+
+-- for other add-ons (Mail and Markets of Azeroth): CastersOfAzeroth.Bags:IsSafe(itemID)
+function B:IsSafe(id)
+	return id ~= nil and safeList()[id] == true
+end
+
 ---------------------------------------------------------------------------
 -- Blizzard API wrappers (C_Container first, old globals as fallback)
 ---------------------------------------------------------------------------
@@ -272,8 +286,9 @@ local function readSlot(b)
 	d.link = str(info.hyperlink)
 	d.locked = flag(info.isLocked)
 	d.noValue = flag(info.hasNoValue)
+	d.safe = safeList()[id] == true
 	d.marked = junkList()[id] == true
-	d.junk = d.quality == 0 or d.marked
+	d.junk = (d.quality == 0 or d.marked) and not d.safe
 
 	local _, itemType, subType, equipLoc, _, classID, subID = try(C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant, id)
 	d.classID, d.subID, d.equipLoc = num(classID), num(subID), str(equipLoc)
@@ -320,7 +335,7 @@ end
 B.UsedBy = usedBy
 
 local function sellable(d)
-	if not d.id or not d.junk or d.noValue or d.locked then return false end
+	if not d.id or not d.junk or d.noValue or d.locked or d.safe then return false end
 	-- marked by mistake? a reagent one of your characters uses is never sold
 	local who = usedBy(d.id)
 	if who then
@@ -437,6 +452,32 @@ local function skin(b, name)
 	if not ok or set == false then v.junk:SetTexture("Interface\\MoneyFrame\\UI-GoldIcon") end
 	v.junk:Hide()
 
+	-- locked: a padlock, and at a vendor, trade, mailbox or auction house a cover
+	-- that takes the clicks, so the item cannot be sold, traded or mailed from here
+	v.safe = ov:CreateTexture(nil, "OVERLAY", nil, 4)
+	v.safe:SetSize(13, 13)
+	v.safe:SetPoint("BOTTOMLEFT", 1, 1)
+	local okLock, setLock = pcall(v.safe.SetAtlas, v.safe, "Padlock")
+	if not okLock or setLock == false then v.safe:SetTexture("Interface\\Buttons\\LockButton-Locked-Up") end
+	v.safe:Hide()
+	local cover = CreateFrame("Button", nil, b)
+	cover:SetAllPoints()
+	cover:SetFrameLevel(b:GetFrameLevel() + 6)
+	cover:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	cover:SetScript("OnClick", function() guard(B.CoverClick, B, b) end)
+	cover:SetScript("OnEnter", function(self)
+		local d = data[b]
+		if not (d and d.id) then return end
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetBagItem(d.bag, d.slot)
+		GameTooltip:AddLine(L["Locked: it cannot be sold, traded, mailed or destroyed."], 1, 0.82, 0, true)
+		GameTooltip:AddLine(L["Ctrl+Alt-click: unlock"], 0.6, 0.65, 0.71)
+		GameTooltip:Show()
+	end)
+	cover:SetScript("OnLeave", GameTooltip_Hide)
+	cover:Hide()
+	v.cover = cover
+
 	v.glow = ov:CreateTexture(nil, "OVERLAY", nil, 1)
 	v.glow:SetPoint("TOPLEFT", 1, -1)
 	v.glow:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -504,6 +545,8 @@ local function paint(b)
 	end
 
 	v.junk:SetShown(has and d.junk and not d.noValue)
+	v.safe:SetShown(has and d.safe and true or false)
+	v.cover:SetShown(has and d.safe and B:Guarding() or false)
 	v.quest:SetShown(has and d.questStart and true or false)
 
 	if has and d.new and opt("showNewGlow") then
@@ -516,21 +559,29 @@ end
 
 local function addTooltipLines(tt, d)
 	if not d or not d.id then return end
+	if safeList()[d.id] then
+		tt:AddLine(L["Locked: it cannot be sold, traded, mailed or destroyed."], 1, 0.82, 0, true)
+		tt:AddLine(L["Ctrl+Alt-click: unlock"], 0.6, 0.65, 0.71)
+		return
+	end
 	if junkList()[d.id] then
 		tt:AddLine(L["Marked as junk: the Sell junk button sells it."], 1, 0.55, 0.3, true)
 		tt:AddLine(L["Alt-click: no longer junk"], 0.6, 0.65, 0.71)
 	elseif d.quality ~= 0 then
 		tt:AddLine(L["Alt-click: mark as junk"], 0.6, 0.65, 0.71)
 	end
+	tt:AddLine(L["Ctrl+Alt-click: lock"], 0.6, 0.65, 0.71)
 end
 
 local function onItemClick(self, button)
 	guard(function()
-		if button ~= "LeftButton" or not IsAltKeyDown() or IsShiftKeyDown() or IsControlKeyDown() then return end
+		if button ~= "LeftButton" or not IsAltKeyDown() or IsShiftKeyDown() then return end
 		local d = data[self]
-		if d and d.id then B:ToggleJunk(d.id, d.link) end
+		if not (d and d.id) then return end
+		if IsControlKeyDown() then B:ToggleSafe(d.id, d.link) else B:ToggleJunk(d.id, d.link) end
 	end)
 end
+B.OnItemClick = onItemClick
 
 local DISENCHANT_ID = 13262
 local deButton
@@ -956,9 +1007,63 @@ end
 ---------------------------------------------------------------------------
 -- Junk: mark with Alt-click, sell with one click at a merchant
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Locked items: Ctrl+Alt-click. Not sold (not by the Sell junk button, and at a
+-- vendor a cover takes the clicks), not traded or mailed (the same cover at the
+-- trade window, mailbox and auction house), not destroyed (the delete question
+-- closes and the item goes back). Your own clicks only; per item ID.
+---------------------------------------------------------------------------
+B.windows = {} -- merchant, trade, mail, auction: open now
+
+function B:Guarding()
+	return next(self.windows) ~= nil
+end
+
+function B:SetWindow(key, open)
+	self.windows[key] = open and true or nil
+	self:RequestUpdate()
+end
+
+function B:ToggleSafe(id, link)
+	local list = safeList()
+	local label = link or CK:ItemName(id) or ("item:" .. id)
+	if list[id] then
+		list[id] = nil
+		CK:Print(L["%s is unlocked."]:format(label))
+	else
+		list[id] = true
+		junkList()[id] = nil -- a locked item is never junk
+		CK:Print(L["%s is locked: it cannot be sold, traded, mailed or destroyed."]:format(label))
+	end
+	self:RequestUpdate()
+end
+
+-- a click on the cover of a locked item (vendor, trade, mailbox, auction house open)
+function B:CoverClick(b)
+	local d = data[b]
+	if not (d and d.id) then return end
+	if IsControlKeyDown() and IsAltKeyDown() then return self:ToggleSafe(d.id, d.link) end
+	CK:Print(L["%s is locked. Ctrl+Alt-click unlocks it."]:format(d.link or CK:ItemName(d.id) or ""))
+end
+
+-- destroying: the game asks first; for a locked item that question closes and
+-- the item goes back to your bag
+function B:CheckDelete(which)
+	if type(which) ~= "string" or not which:find("^DELETE_") then return end
+	local kind, id = GetCursorInfo()
+	if kind ~= "item" or not self:IsSafe(id) then return end
+	if StaticPopup_Hide then StaticPopup_Hide(which) end
+	ClearCursor()
+	CK:Print(L["%s is locked: not destroyed. Ctrl+Alt-click unlocks it."]:format(CK:ItemName(id) or ("item:" .. id)))
+end
+
 function B:ToggleJunk(id, link)
 	local list = junkList()
 	local label = link or CK:ItemName(id) or ("item:" .. id)
+	if safeList()[id] then
+		CK:Print(L["%s is locked: unlock it first (Ctrl+Alt-click)."]:format(label))
+		return
+	end
 	if list[id] then
 		list[id] = nil
 		CK:Print(L["%s is no longer junk."]:format(label))
@@ -1843,13 +1948,24 @@ function B:OnEnable()
 	on("PLAYER_REGEN_DISABLED", function() B:UpdateBar() end)
 	on("MERCHANT_SHOW", function()
 		B.atMerchant = true
+		B:SetWindow("merchant", true)
 		B:UpdateBar()
 	end)
 	on("MERCHANT_CLOSED", function()
 		B.atMerchant = false
+		B:SetWindow("merchant", false)
 		B:StopSelling()
 		B:UpdateBar()
 	end)
+	-- locked items get their cover while one of these is open
+	for key, ev in pairs({ trade = "TRADE", mail = "MAIL", auction = "AUCTION_HOUSE" }) do
+		on(ev .. "_SHOW", function() B:SetWindow(key, true) end)
+		on(ev .. "_CLOSED", function() B:SetWindow(key, false) end)
+	end
+	-- destroying a locked item: always guarded, also with the bag window off
+	if hooksecurefunc and StaticPopup_Show then
+		hooksecurefunc("StaticPopup_Show", function(which) guard(B.CheckDelete, B, which) end)
+	end
 	on("PLAYER_REGEN_DISABLED", function()
 		if B.deMode then
 			B.deMode = false
