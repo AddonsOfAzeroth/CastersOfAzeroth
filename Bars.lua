@@ -176,6 +176,31 @@ function Bars:CreateButtons()
 	end
 
 	RegisterStateDriver(mainHeader, "page", PAGE_DRIVER)
+	self:UpdateMouseoverCast()
+end
+
+---------------------------------------------------------------------------
+-- Mouseover Cast: the game's own option (Options > Combat). With it on, a
+-- spell from a bar key goes to the friendly or enemy unit under the mouse
+-- (a unit frame, a nameplate, a character), else to your target, as on
+-- Blizzard's own bars. Our buttons only need Blizzard's flag for it.
+---------------------------------------------------------------------------
+function CK:MouseoverCastOn()
+	return GetCVarBool and GetCVarBool("enableMouseoverCast") and true or false
+end
+
+function CK:SetMouseoverCast(on)
+	if InCombatLockdown() or not SetCVar then return end
+	SetCVar("enableMouseoverCast", on and "1" or "0")
+	if CK.Bars then CK.Bars:UpdateMouseoverCast() end
+end
+
+function Bars:UpdateMouseoverCast()
+	if not self.buttons or #self.buttons == 0 then return end
+	CK:OutOfCombat("bars-mouseovercast", function()
+		local on = CK:MouseoverCastOn() or nil
+		for _, btn in ipairs(self.buttons) do btn:SetAttribute("checkmouseovercast", on) end
+	end)
 end
 
 ---------------------------------------------------------------------------
@@ -284,6 +309,10 @@ function Bars:OnEnable()
 	CK:OutOfCombat("bars-setup", function() self:Setup() end)
 
 	CK:On("UPDATE_BINDINGS", function() self:UpdateBindings() end)
+	-- the option changed (here, in Healers of Azeroth or in the game's settings)
+	CK:On("CVAR_UPDATE", function(_, name)
+		if type(name) ~= "string" or name:lower():find("mouseovercast") then self:UpdateMouseoverCast() end
+	end)
 	CK:On("PLAYER_REGEN_DISABLED", function() self.mover:Hide() end)
 	CK:On("PLAYER_REGEN_ENABLED", function() self:UpdateLock() end)
 	CK:Listen("SETTINGS", function(group)

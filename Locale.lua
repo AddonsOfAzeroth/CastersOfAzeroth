@@ -99,6 +99,8 @@ add({
 	["Leveling"] = "Levelen",
 	["Light up buttons"] = "Knoppen laten oplichten",
 	["Main bar (1 to =) on top"] = "Hoofdbalk (1 t/m =) bovenaan",
+	["Mouseover Cast: bar keys cast on the unit under the mouse"] = "Mouseover Cast: balktoetsen casten op wie onder de muis staat",
+	["The game's own option (Options > Combat). Mouse on a unit frame, nameplate or character: the spell goes there. Mouse on nothing: to your target, as always."] = "De eigen optie van het spel (Opties > Gevecht). Muis op een kader, naamplaatje of personage: de spell gaat daarheen. Muis op niets: naar je doelwit, zoals altijd.",
 	["Micro menu"] = "Micromenu",
 	["Micro menu and bags"] = "Micromenu en tassen",
 	["Micro menu in a Casters of Azeroth panel"] = "Micromenu in een Casters of Azeroth-paneel",

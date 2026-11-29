@@ -416,6 +416,8 @@ function C:BuildBars(p)
 	local getS, setS = setting("bars", "scale")
 	p:Slider(L["Scale"], 0.6, 1.5, 0.05, getS, setS, function(v) return ("%d%%"):format(v * 100 + 0.5) end)
 	p:Check(L["Main bar (1 to =) on top"], nil, setting("bars", "mainOnTop"))
+	p:Check(L["Mouseover Cast: bar keys cast on the unit under the mouse"], L["The game's own option (Options > Combat). Mouse on a unit frame, nameplate or character: the spell goes there. Mouse on nothing: to your target, as always."],
+		function() return CK:MouseoverCastOn() end, function(v) CK:SetMouseoverCast(v) end)
 	p:Check(L["Background behind the bars"], nil, setting("bars", "background"))
 	p:Button(L["Keybind mode"], function()
 		if CK.ToggleKeybindMode then C.frame:Hide(); CK:ToggleKeybindMode() end
