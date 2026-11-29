@@ -23,7 +23,8 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
 - **Shaman-totembalk**: een knop per element met sets per situatie (solo, elite, baas, groep, AoE).
   Ken je **Call of the Elements**, dan zet "alles neerzetten" alle totems met één klik; de vakjes volgen je set
   (gele rand zolang ze verschillen, shift-klik zet je set erin, één element per klik, buiten een gevecht).
-  Achteraan een **Ghost Wolf**-knop (gele rand zolang je een wolf bent). Eén klik is altijd één cast of één vakje.
+  Daarna eigen knoppen voor **Totemic Recall** en **Totemic Call** (twee aparte spells in WoW Forever, elk alleen als je hem kent),
+  en achteraan een **Ghost Wolf**-knop (gele rand zolang je een wolf bent). Eén klik is altijd één cast of één vakje.
 - **Priest**: Shadow-rotatie (Shadow Word: Pain, Devouring Plague, Vampiric Embrace, Mind Blast, Shadow Word: Death,
   Mind Flay); Holy en Discipline healen in een groep (Renew, Flash Heal, Greater Heal, Prayer of Healing,
   Circle of Healing, Prayer of Mending, schild op de tank; Discipline ook Penance en Pain Suppression) en doen solo
@@ -55,7 +56,7 @@ maar cast nooit zelf iets, verstuurt geen chatberichten en werkt niet met extern
 | `Classes/Warlock.lua` | beta: Affliction/Demonology/Destruction, demon, Life Tap, healthstone |
 | `Classes/Druid.lua` | beta: Balance/Restoration, Mark of the Wild, Thorns |
 | `Classes/Shaman.lua` | beta: Enhancement/Elemental/Restoration, totems, shields, wapen-imbue |
-| `Totems.lua` | totembalk: sets, Call of the Elements, Totemic Recall, Ghost Wolf |
+| `Totems.lua` | totembalk: sets, Call of the Elements, Totemic Recall, Totemic Call, Ghost Wolf |
 | `Classes/Paladin.lua` | beta: Holy (heal in groep, seals en Judgement solo), aura's, blessings |
 | `Map.lua` | wereldkaart: coördinaten, vervagen tijdens lopen, vlak kader, coördinaten op de minimap |
 | `Config.lua` | instellingenvenster, minimapknop |
