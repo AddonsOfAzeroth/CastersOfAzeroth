@@ -658,6 +658,7 @@ add({
 	["Low health"] = "Weinig levens",
 	["Right-click: autocast on or off"] = "Rechtsklik: autocast aan of uit",
 	["Totems"] = "Totems",
+	["The totem bar is now an add-on of its own: Totems of Azeroth. Turn it on in your add-on list; it takes your totem sets and settings from here."] = "De totembalk is nu een eigen add-on: Totems of Azeroth. Zet hem aan in je add-onlijst; hij neemt je totemsets en instellingen van hier over.",
 	["Totem bar"] = "Totembalk",
 	["One button per element with the totem you picked; hover out of combat to pick another. The time it still stands is on the button."] = "Eén knop per element met de totem die je koos; beweeg erover buiten een gevecht om een andere te kiezen. Hoelang hij nog staat, zie je op de knop.",
 	["Drop all"] = "Alles neerzetten",

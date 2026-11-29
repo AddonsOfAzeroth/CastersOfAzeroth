@@ -78,7 +78,9 @@ end
 local function totems(ctx, push)
 	if not ctx.inCombat or ctx.moving then return end
 	-- the totem bar's sets: which totems in this situation (solo, elite, boss, group, AoE)
-	local T = CK.Totems
+	-- Totems of Azeroth (its own add-on): the sets and Call of the Elements
+	local toa = _G.TotemsOfAzeroth
+	local T = type(toa) == "table" and toa.Totems and toa.Totems.bar and toa.Totems or nil
 	if T and T.ForRotation then
 		local missing = {}
 		for _, t in ipairs(T:ForRotation(ctx)) do

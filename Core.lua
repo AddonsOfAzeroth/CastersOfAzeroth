@@ -148,7 +148,7 @@ local charDefaults = {
 		warnings = true,     -- low health / gone in combat / not attacking
 		hideBlizzard = true,
 	},
-	totems = {               -- shamans only (mover "totems")
+	totems = {               -- moved to Totems of Azeroth, which copies these once
 		enabled = true,
 		dropAll = true,      -- one button that drops the next totem of your set per click
 		callElements = true, -- with Call of the Elements: drop all casts it, its slots follow your set
