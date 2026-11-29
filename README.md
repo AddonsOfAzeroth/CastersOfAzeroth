@@ -9,6 +9,9 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
 
 - **Actiebalken in één kader**: 1 tot 4 rijen onder elkaar, platte stijl, cooldowns met teller,
   rood buiten bereik, blauw bij te weinig mana. De gewone Blizzard-sneltoetsen blijven werken.
+  De balken volgen de optie **Mouseover Cast** van het spel (Opties > Combat): een balktoets cast op wie onder de muis staat,
+  op niets op je doelwit. Schakelaar "Mouseover Cast: balktoetsen casten op wie onder de muis staat"; in een gevecht volgt
+  een wijziging pas na het gevecht. Nog niet nagekeken in WoW Forever.
 - **Rotatiehulp**: de knop die je nu best indrukt licht op (goud), de volgende zwak (geel),
   procs paars, defensief blauw. Plus een hintblokje boven de balken. AoE-modus via `/ck aoe`.
 - **Racials**: Read Leyline bij weinig mana, Walk on Air bij vallen, ontsnap-racials als je vastzit,
