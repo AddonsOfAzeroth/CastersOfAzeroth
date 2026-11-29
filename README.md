@@ -33,6 +33,11 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
 - **Razer Naga**: zit nu in de aparte add-on **Nagas of Azeroth** (zijplaat, Naga-balk, testscherm, Naga-kaart).
   Is die geladen, dan toont de rotatiehint de Naga-toets van de voorgestelde spreuk en licht die knop op. `/coa naga` stuurt door naar `/naga test`.
 - **Micromenu en tassen** samen in één paneel, met vrije tasplaatsen.
+- **Een item vastzetten**: Ctrl+Alt-klik in de tassen zet een hangslotje op het item (per item-ID en per karakter).
+  Het wordt nooit rommel, en bij een verkoper, het handelsvenster, de brievenbus en het veilinghuis ligt er een afdekking over
+  die de klikken opvangt. Vernietigen wordt tegengehouden: het item gaat terug, ook met het tasvenster uit.
+  Grenzen: Blizzards eigen tasvensters krijgen geen afdekking (alleen de bescherming tegen vernietigen), en Mail of Azeroth
+  houdt nog geen rekening met vastgezette items. (Gewoon Ctrl-klik is Blizzards paskamer.)
 - **Lettertype**: standaard Roboto met een zachte schaduw (instelbaar).
 - **Instellingen**: `/coa` (of `/ck`) of de minimapknop. Rechtsklik op de minimapknop = kaders verslepen.
 
