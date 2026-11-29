@@ -12,6 +12,10 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
   De balken volgen de optie **Mouseover Cast** van het spel (Opties > Combat): een balktoets cast op wie onder de muis staat,
   op niets op je doelwit. Schakelaar "Mouseover Cast: balktoetsen casten op wie onder de muis staat"; in een gevecht volgt
   een wijziging pas na het gevecht. Nog niet nagekeken in WoW Forever.
+- **Eigen spreukenboek**: `/coa book` (of `/coa spellbook`, `/coa spells`), een sneltoets "Open the spellbook", de knop
+  "Het spreukenboek openen" (Algemeen) of, als je dat aanvinkt, je spreukenboektoets (P). Een venster dat je versleept en groter
+  maakt (meer spreuken, tekst even groot), met tabs per lijn, zoeken, passieve en latere spreuken gedimd ("Te leren op level N",
+  te verbergen). Klik = casten, slepen = op een balk zetten. Opent, sluit en scrolt alleen buiten een gevecht.
 - **Rotatiehulp**: de knop die je nu best indrukt licht op (goud), de volgende zwak (geel),
   procs paars, defensief blauw. Plus een hintblokje boven de balken. AoE-modus via `/ck aoe`.
 - **Racials**: Read Leyline bij weinig mana, Walk on Air bij vallen, ontsnap-racials als je vastzit,
@@ -55,6 +59,7 @@ maar cast nooit zelf iets, verstuurt geen chatberichten en werkt niet met extern
 | `Style.lua` | platte stijl (randen, iconen, knoppen) |
 | `Bars.lua` | actiebalken (LibActionButton), sneltoetsen, Blizzard-balken verbergen |
 | `MicroMenu.lua` | micromenu en tassen in één paneel |
+| `Spellbook.lua` | eigen spreukenboek: venster, tabs, zoeken, casten en slepen |
 | `Rotation.lua` | rotatiemotor, racials, glow op knoppen, hintblokje |
 | `Leveling.lua` | XP-balk, tooltip "kills tot level", herinneringen, verkoper |
 | `Classes/Mage.lua` | Frost/Fire/Arcane-prioriteiten, conjured food/water, buffs |
