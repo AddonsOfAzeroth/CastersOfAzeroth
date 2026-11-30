@@ -82,7 +82,7 @@ function LV:PlaceXPBar()
 	h:ClearAllPoints()
 	h:SetPoint("TOPLEFT", CK.panel, "BOTTOMLEFT", 0, -3)
 	h:SetPoint("TOPRIGHT", CK.panel, "BOTTOMRIGHT", 0, -3)
-	h:SetScale(CK.char.bars.scale)
+	S:Scaled(h, function() return CK.char.bars.scale end)
 end
 
 local lastXP
@@ -194,7 +194,7 @@ function LV:PlaceStrip()
 	local f = self.strip
 	f:ClearAllPoints()
 	f:SetPoint("BOTTOMLEFT", CK.panel, "TOPLEFT", 0, 10)
-	f:SetScale(CK.char.bars.scale)
+	S:Scaled(f, function() return CK.char.bars.scale end)
 end
 
 function LV:CollectEntries()

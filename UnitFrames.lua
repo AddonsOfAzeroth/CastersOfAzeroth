@@ -869,8 +869,9 @@ end
 function UF:Apply()
 	local cfg = CK.char.units
 	local on = cfg.enabled
+	local function unitScale() return CK.char.units.scale end
 	local function set(f, show, watched)
-		f:SetScale(cfg.scale)
+		S:Scaled(f, unitScale)
 		if watched then
 			if show then RegisterUnitWatch(f) else UnregisterUnitWatch(f); f:Hide() end
 		else
@@ -881,7 +882,7 @@ function UF:Apply()
 	set(self.frames.player, on and cfg.player, false)
 	set(self.frames.target, on and cfg.target, true)
 	set(self.frames.targettarget, on and cfg.target and cfg.tot, true)
-	self.partyAnchor:SetScale(cfg.scale)
+	S:Scaled(self.partyAnchor, unitScale)
 	-- Healers of Azeroth draws the group: then our party frames step aside
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 	local healers = loaded and loaded("HealersOfAzeroth")

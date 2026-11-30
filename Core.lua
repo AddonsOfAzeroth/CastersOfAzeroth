@@ -172,6 +172,7 @@ local accountDefaults = {
 	language = "enUS",
 	font = "roboto",     -- "roboto" or "wow" (the game font)
 	fontOutline = false, -- thick outline instead of a soft shadow
+	uiScale = 1.0,       -- one scale for every window and bar of the Addons of Azeroth
 	profiles = {},
 }
 

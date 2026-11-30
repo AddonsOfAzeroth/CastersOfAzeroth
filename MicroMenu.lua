@@ -73,7 +73,7 @@ function M:DoLayout()
 	end
 	self.givenBack = nil
 	p:Show()
-	p:SetScale(cfg.scale)
+	S:Scaled(p, function() return CK.char.micro.scale end, function(f) CK.char.micro.point = S:PointOf(f) end)
 	p:ClearAllPoints()
 	local pt = cfg.point
 	p:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])

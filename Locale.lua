@@ -135,6 +135,8 @@ add({
 	["Off: clean text with a soft shadow, easier to read."] = "Uit: strakke tekst met een zachte schaduw, leest makkelijker.",
 	["The quest list, quest route, GPS and arrow are now a separate add-on: Roads of Azeroth. Install it to keep them; your settings move over by themselves."] = "De questlijst, questroute, GPS en pijl zijn nu een aparte add-on: Roads of Azeroth. Installeer die om ze te houden; je instellingen gaan vanzelf mee.",
 	["Reload the UI to apply the font."] = "Herlaad de interface om het lettertype toe te passen.",
+	["UI scale (all Addons of Azeroth)"] = "UI-schaal (alle Addons of Azeroth)",
+	["Like ElvUI's UI scale: every window and bar of our add-ons follows it."] = "Zoals de UI-schaal van ElvUI: elk venster en elke balk van onze add-ons volgt ze.",
 	["Reload your UI (/reload) to see the Blizzard cast bar again."] = "Herlaad je UI (/reload) om de Blizzard-castbar terug te zien.",
 	["Reminders (water, food, buffs, bags…)"] = "Herinneringen (water, food, buffs, tassen…)",
 	["Repair automatically"] = "Automatisch herstellen",

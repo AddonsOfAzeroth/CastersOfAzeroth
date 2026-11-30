@@ -199,6 +199,20 @@ local function setting(group, key)
 		function(v) CK.char[group][key] = v; changed(group) end
 end
 
+-- The UI scale is applied once the slider is let go (the window itself scales
+-- too, so it must not move under the mouse while dragging).
+local scaleTicket = 0
+local function scaleChanged()
+	scaleTicket = scaleTicket + 1
+	local mine = scaleTicket
+	local function try()
+		if mine ~= scaleTicket then return end
+		if IsMouseButtonDown and IsMouseButtonDown("LeftButton") then return C_Timer.After(0.2, try) end
+		changed("scale")
+	end
+	if C_Timer and C_Timer.After then C_Timer.After(0.2, try) else changed("scale") end
+end
+
 function C:CreateWindow()
 	local f = CreateFrame("Frame", "CasterKitConfig", UIParent, "BackdropTemplate")
 	f:SetSize(680, 600)
@@ -211,6 +225,7 @@ function C:CreateWindow()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	S:Backdrop(f, 0.95)
+	S:Scaled(f)
 	f:Hide()
 	tinsert(UISpecialFrames, "CasterKitConfig")
 
@@ -378,6 +393,11 @@ function C:BuildGeneral(p)
 		function() return CK.db.fontOutline end,
 		function(v) CK.db.fontOutline = v end)
 	p:Note(L["Reload the UI to apply the font."])
+	p:Slider(L["UI scale (all Addons of Azeroth)"], S.SCALE_MIN, S.SCALE_MAX, 0.05,
+		function() return S:UIScale() end,
+		function(v) CK.db.uiScale = math.floor(v * 100 + 0.5) / 100; scaleChanged() end,
+		function(v) return ("%d%%"):format(v * 100 + 0.5) end)
+	p:Note(L["Like ElvUI's UI scale: every window and bar of our add-ons follows it."])
 	p:Gap()
 	p:Header("Spec")
 	local def = CK:GetClass()

@@ -370,6 +370,8 @@ function Chat:CreatePanel()
 		if live then Chat:Layout() else p:SetSize(cfg.width, cfg.height) end
 	end }))
 	live = true
+	-- Blizzard's chat frame and tabs sit in this panel: they keep their own size
+	S:Unscaled(p)
 end
 
 ---------------------------------------------------------------------------
@@ -865,6 +867,7 @@ function Chat:BuildCopyFrame()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	S:Backdrop(f, 0.95)
+	S:Scaled(f)
 	f:Hide()
 
 	local title = S:Font(f, 13)

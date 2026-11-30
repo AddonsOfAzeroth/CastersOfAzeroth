@@ -407,7 +407,7 @@ function P:Apply()
 	local on = c.enabled
 	local units = CK.char.units
 	if self.frame then
-		self.frame:SetScale(units.scale or 1)
+		S:Scaled(self.frame, function() return CK.char.units.scale or 1 end)
 		if on and c.frame and units.enabled then RegisterUnitWatch(self.frame) else UnregisterUnitWatch(self.frame) self.frame:Hide() end
 		if self.frame:IsShown() and CK.UnitFrames then CK.UnitFrames:UpdateAll(self.frame) end
 	end

@@ -209,7 +209,8 @@ end
 function Bars:Layout()
 	local cfg = CK.char.bars
 	local p = self.panel
-	p:SetScale(cfg.scale)
+	-- its own scale times the UI scale; after a UI scale change the new spot is saved
+	S:Scaled(p, function() return CK.char.bars.scale end, function(f) CK.char.bars.point = S:PointOf(f) end)
 	p:ClearAllPoints()
 	local pt = cfg.point
 	p:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])

@@ -192,6 +192,7 @@ function B:Build()
 	sizing.save = function() end
 	S:AddSizeGrip(f, sizing)
 	tinsert(UISpecialFrames, "CasterKitSpellbook")
+	S:Scaled(f, nil, function(fr) CK.char.points.spellbook = S:PointOf(fr) end)
 	local pt = CK.char.points.spellbook
 	if type(pt) == "table" and pt[1] then f:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5]) else f:SetPoint("CENTER", 0, 40) end
 	self.frame = f

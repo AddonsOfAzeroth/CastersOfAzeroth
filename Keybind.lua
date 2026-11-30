@@ -85,6 +85,7 @@ function KB:CreatePanel()
 	p:SetClampedToScreen(true)
 	p:EnableMouse(true)
 	S:Backdrop(p, 0.95)
+	S:Scaled(p)
 	p:Hide()
 	self.panel = p
 
