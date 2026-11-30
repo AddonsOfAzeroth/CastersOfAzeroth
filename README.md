@@ -43,6 +43,10 @@ Werkt op een kale installatie, zonder ElvUI of Bartender4.
   die de klikken opvangt. Vernietigen wordt tegengehouden: het item gaat terug, ook met het tasvenster uit.
   Grenzen: Blizzards eigen tasvensters krijgen geen afdekking (alleen de bescherming tegen vernietigen), en Mail of Azeroth
   houdt nog geen rekening met vastgezette items. (Gewoon Ctrl-klik is Blizzards paskamer.)
+- **Eén UI-schaal voor alle Addons of Azeroth** (Algemeen): de schuif "UI-schaal (alle Addons of Azeroth)", 60% tot 150% in stappen van 5%,
+  zoals de UI-schaal van ElvUI. Toegepast als je de schuif loslaat; vensters blijven op hun plek. Balken en frames waarmee je cast,
+  schalen pas na een gevecht. Niet geschaald: Blizzards vensters, de minimapknop, kaartspelden en het chatpaneel van Casters.
+  Stond een addon uit terwijl je de schaal veranderde, sleep zijn vensters dan één keer terug.
 - **Lettertype**: standaard Roboto met een zachte schaduw (instelbaar).
 - **Instellingen**: `/coa` (of `/ck`) of de minimapknop. Rechtsklik op de minimapknop = kaders verslepen.
 
